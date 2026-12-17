@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MARKET RUSH: Fresh Tea Business Simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #2e8b57;
+    --green-dark: #1f633d;
+    --green-light: #e6f5ec;
+    --cream: #fff8ee;
+    --cream-dark: #f4e6d2;
+    --orange: #f58231;
+    --orange-dark: #d96617;
+    --brown: #5c3d2e;
+    --white: #ffffff;
+    --danger: #d94343;
+    --shadow: 0 8px 24px rgba(46, 139, 87, 0.14);
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Nunito', 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #fff8ee 0%, #e6f5ec 100%);
+    color: var(--brown);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .app-wrap { max-width: 1120px; margin: 0 auto; padding: 14px; }
+
+  /* HUD / HEADER */
+  .hud {
+    background: var(--white);
+    border: 3px solid var(--green);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+    position: sticky;
+    top: 8px;
+    z-index: 40;
+  }
+  .brand-mini { display: flex; align-items: center; gap: 8px; font-weight: 900; color: var(--green-dark); font-size: 1.05rem; }
+  .stats-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .stat-pill {
+    background: var(--cream);
+    border: 2px solid var(--cream-dark);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .stat-pill.money { background: #e6f5ec; border-color: var(--green); color: var(--green-dark); }
+  .stat-pill.rep { background: #fff0e3; border-color: var(--orange); color: var(--orange-dark); }
+  .hud-actions { display: flex; gap: 6px; }
+
+  /* BUTTONS */
+  .btn {
+    border: none;
+    border-radius: 12px;
+    padding: 10px 18px;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s, opacity 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-2px); }
+  .btn:active:not(:disabled) { transform: translateY(0); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary { background: var(--green); color: var(--white); box-shadow: 0 4px 0 var(--green-dark); }
+  .btn-orange { background: var(--orange); color: var(--white); box-shadow: 0 4px 0 var(--orange-dark); }
+  .btn-cream { background: var(--cream); color: var(--brown); border: 2px solid var(--cream-dark); }
+  .btn-danger { background: var(--danger); color: var(--white); }
+  .btn-sm { padding: 6px 12px; font-size: 0.8rem; border-radius: 10px; }
+
+  /* CARDS & SCREENS */
+  .screen { display: none; animation: fadeIn 0.28s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: var(--white);
+    border: 3px solid var(--cream-dark);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+  .card.green-border { border-color: var(--green); }
+  .card.orange-border { border-color: var(--orange); }
+
+  /* LANDING */
+  .hero-box {
+    text-align: center;
+    padding: 32px 20px;
+    background: linear-gradient(180deg, #ffffff 0%, #fff8ee 100%);
+    border: 4px solid var(--green);
+    border-radius: 26px;
+    box-shadow: var(--shadow);
+  }
+  .logo-badge {
+    display: inline-block;
+    background: var(--orange);
+    color: var(--white);
+    font-weight: 900;
+    padding: 5px 16px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    letter-spacing: 0.8px;
+    margin-bottom: 10px;
+  }
+  .hero-title {
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.1rem);
+    font-weight: 800;
+    color: var(--green-dark);
+    line-height: 1.1;
+  }
+  .hero-sub { font-size: 1.15rem; font-weight: 700; color: var(--orange-dark); margin-top: 6px; }
+  .hero-svg-wrap { max-width: 460px; margin: 18px auto; }
+  .hero-btns { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 18px; }
+
+  /* STEP PROGRESS */
+  .level-nav {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+  }
+  .lvl-chip {
+    flex: 1;
+    min-width: 130px;
+    background: var(--white);
+    border: 2px solid var(--cream-dark);
+    border-radius: 12px;
+    padding: 8px 10px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-align: center;
+    color: #9b8473;
+  }
+  .lvl-chip.done { background: var(--green-light); border-color: var(--green); color: var(--green-dark); }
+  .lvl-chip.current { background: var(--orange); border-color: var(--orange-dark); color: var(--white); }
+
+  /* GRID UTILITIES */
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+
+  /* SELECTION OPTIONS */
+  .opt-card {
+    background: var(--cream);
+    border: 3px solid var(--cream-dark);
+    border-radius: 14px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .opt-card:hover { border-color: var(--orange); }
+  .opt-card.selected { background: var(--green-light); border-color: var(--green); box-shadow: 0 0 0 2px rgba(46,139,87,0.18); }
+  .opt-card h4 { font-size: 0.95rem; color: var(--green-dark); margin-bottom: 4px; }
+  .opt-card p { font-size: 0.8rem; line-height: 1.35; }
+  .price-tag { display: inline-block; margin-top: 6px; background: var(--orange); color: #fff; padding: 2px 8px; border-radius: 8px; font-size: 0.76rem; font-weight: 800; }
+
+  /* STORY & ECON BANNER */
+  .story-box {
+    background: linear-gradient(90deg, #fff3e3 0%, #fff8ee 100%);
+    border-left: 6px solid var(--orange);
+    border-radius: 12px;
+    padding: 12px 15px;
+    margin-bottom: 14px;
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+  .econ-inline {
+    background: var(--green-light);
+    border: 2px dashed var(--green);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-top: 12px;
+    font-size: 0.84rem;
+    line-height: 1.45;
+  }
+  .econ-inline strong { color: var(--green-dark); }
+
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--cream-dark); text-align: left; }
+  th { background: var(--green-light); color: var(--green-dark); font-weight: 800; }
+
+  /* CUSTOMER STAGE */
+  .shop-stage {
+    background: linear-gradient(180deg, #dff3e8 0%, #dff3e8 58%, #f4e6d2 58%, #e8d2b5 100%);
+    border: 3px solid var(--green);
+    border-radius: 18px;
+    padding: 16px;
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 14px;
+    align-items: center;
+  }
+  @media (max-width: 720px) {
+    .shop-stage { grid-template-columns: 1fr; }
+  }
+  .customer-zone { text-align: center; }
+  .bubble {
+    background: var(--white);
+    border: 3px solid var(--brown);
+    border-radius: 16px;
+    padding: 12px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    position: relative;
+    margin-top: 8px;
+    text-align: left;
+  }
+  .patience-wrap {
+    width: 100%;
+    height: 10px;
+    background: #e2d5c5;
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .patience-bar { height: 100%; background: var(--green); width: 100%; transition: width 0.4s linear, background 0.3s; }
+
+  .inv-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .inv-badge {
+    background: var(--white);
+    border: 2px solid var(--cream-dark);
+    border-radius: 8px;
+    padding: 3px 8px;
+    font-size: 0.74rem;
+    font-weight: 800;
+  }
+  .inv-badge.low { border-color: var(--danger); color: var(--danger); background: #fff0f0; }
+
+  /* CONTROLS */
+  label { display: block; font-size: 0.8rem; font-weight: 800; margin-bottom: 4px; color: var(--green-dark); }
+  select, input[type="range"] {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 2px solid var(--cream-dark);
+    font-family: inherit;
+    font-weight: 700;
+    background: var(--white);
+  }
+  .pill-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill-btn {
+    padding: 5px 10px;
+    border-radius: 10px;
+    border: 2px solid var(--cream-dark);
+    background: var(--white);
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .pill-btn.active { background: var(--green); color: #fff; border-color: var(--green-dark); }
+
+  /* MODAL */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(31, 45, 36, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: var(--white);
+    border: 4px solid var(--green);
+    border-radius: 22px;
+    max-width: 680px;
+    width: 100%;
+    max-height: 86vh;
+    overflow-y: auto;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+  }
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    background: var(--brown);
+    color: var(--white);
+    padding: 12px 16px;
+    border-radius: 14px;
+    font-weight: 800;
+    font-size: 0.86rem;
+    max-width: 340px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+    z-index: 120;
+    display: none;
+  }
+  .toast.show { display: block; animation: fadeIn 0.2s ease; }
+  .toast.good { background: var(--green-dark); }
+  .toast.bad { background: var(--danger); }
+
+  .badge-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .ach-badge {
+    background: #fff3d6;
+    border: 2px solid var(--orange);
+    border-radius: 12px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--brown);
+  }
+  @media print {
+    .hud, .no-print, .level-nav { display: none !important; }
+    body { background: #fff; }
+    .card { box-shadow: none; border-width: 2px; }
+  }
+</style>
+</head>
+<body>
+<div class="app-wrap">
+
+  <!-- HUD (Hidden on Landing) -->
+  <header class="hud" id="hud" style="display:none;">
+    <div class="brand-mini">🧋 MARKET RUSH <span style="font-size:0.75rem;color:var(--orange-dark);">Fresh Tea</span></div>
+    <div class="stats-row">
+      <div class="stat-pill money">💰 Kas: <span id="hudCash">Rp1.000.000</span></div>
+      <div class="stat-pill rep">⭐ Reputasi: <span id="hudRep">50</span>/100</div>
+      <div class="stat-pill">😊 Kepuasan: <span id="hudSat">80</span>%</div>
+      <div class="stat-pill">🏆 Skor: <span id="hudScore">0</span></div>
+    </div>
+    <div class="hud-actions">
+      <button class="btn btn-cream btn-sm" onclick="openMateri()">📘 Pelajari Materi</button>
+      <button class="btn btn-cream btn-sm" onclick="confirmReset()">🔄 Ulang</button>
+    </div>
+  </header>
+
+  <!-- LEVEL NAV -->
+  <nav class="level-nav" id="levelNav" style="display:none;">
+    <div class="lvl-chip" id="chip1">1. Perencanaan</div>
+    <div class="lvl-chip" id="chip2">2. Bahan Baku</div>
+    <div class="lvl-chip" id="chip3">3. Produksi</div>
+    <div class="lvl-chip" id="chip4">4. Pelanggan</div>
+    <div class="lvl-chip" id="chip5">5. Tantangan & Laporan</div>
+  </nav>
+
+  <!-- LANDING SCREEN -->
+  <section class="screen active" id="screen-home">
+    <div class="hero-box">
+      <div class="logo-badge">MEDIA PEMBELAJARAN EKONOMI SMA KELAS XI</div>
+      <h1 class="hero-title">MARKET RUSH</h1>
+      <div class="hero-sub">Fresh Tea Business Simulator</div>
+      <p style="max-width:620px;margin:10px auto 0;font-size:0.95rem;line-height:1.5;">
+        Jadilah pemilik toko minuman <strong>Fresh Tea</strong>! Kelola modal awal <strong>Rp1.000.000</strong> dari perencanaan usaha, membeli bahan baku, meracik 12 menu minuman, melayani 12 pelanggan unik, hingga menghadapi tantangan pasar.
+      </p>
+
+      <!-- Cute 2D SVG Illustration: Shop & Owner -->
+      <div class="hero-svg-wrap">
+        <svg viewBox="0 0 420 220" width="100%" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="62" width="380" height="145" rx="18" fill="#fff8ee" stroke="#2e8b57" stroke-width="5"/>
+          <!-- Awning -->
+          <path d="M12 72 Q45 22 90 22 L330 22 Q375 22 408 72 Z" fill="#2e8b57"/>
+          <path d="M40 26 L75 72 L40 72 Z" fill="#fff8ee" opacity="0.25"/>
+          <path d="M105 22 L145 72 L105 72 Z" fill="#fff8ee" opacity="0.25"/>
+          <path d="M175 22 L215 72 L175 72 Z" fill="#fff8ee" opacity="0.25"/>
+          <path d="M245 22 L285 72 L245 72 Z" fill="#fff8ee" opacity="0.25"/>
+          <path d="M315 22 L355 72 L315 72 Z" fill="#fff8ee" opacity="0.25"/>
+          <rect x="112" y="34" width="196" height="32" rx="12" fill="#f58231"/>
+          <text x="210" y="56" text-anchor="middle" fill="#fff" font-family="Poppins, sans-serif" font-weight="800" font-size="16">FRESH TEA SHOP</text>
+          <!-- Window Counter -->
+          <rect x="44" y="88" width="210" height="82" rx="12" fill="#dff3e8" stroke="#2e8b57" stroke-width="3"/>
+          <!-- Cute Female Owner -->
+          <circle cx="149" cy="122" r="24" fill="#ffe0c8"/>
+          <!-- Hair -->
+          <path d="M123 122 Q122 89 149 89 Q176 89 175 122 Q170 106 149 106 Q128 106 123 122 Z" fill="#5c3d2e"/>
+          <!-- Green Bow -->
+          <circle cx="169" cy="98" r="6" fill="#2e8b57"/>
+          <polygon points="169,98 182,91 180,104" fill="#f58231"/>
+          <!-- Eyes & Smile -->
+          <circle cx="140" cy="122" r="3" fill="#3a261c"/>
+          <circle cx="158" cy="122" r="3" fill="#3a261c"/>
+          <circle cx="134" cy="128" r="3.5" fill="#ffb6a3"/>
+          <circle cx="164" cy="128" r="3.5" fill="#ffb6a3"/>
+          <path d="M142 131 Q149 138 156 131" fill="none" stroke="#3a261c" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- Shirt & Apron -->
+          <path d="M122 170 Q124 144 149 144 Q174 144 176 170 Z" fill="#ffffff" stroke="#5c3d2e" stroke-width="2"/>
+          <path d="M133 170 L135 148 L163 148 L165 170 Z" fill="#2e8b57"/>
+          <!-- Counter desk -->
+          <rect x="34" y="166" width="352" height="36" rx="10" fill="#d99f6c" stroke="#5c3d2e" stroke-width="3"/>
+          <!-- Fresh Tea Cup -->
+          <rect x="302" y="118" width="44" height="50" rx="8" fill="#f5c396" stroke="#5c3d2e" stroke-width="3"/>
+          <rect x="298" y="112" width="52" height="10" rx="5" fill="#2e8b57"/>
+          <rect x="321" y="92" width="6" height="22" rx="3" fill="#f58231"/>
+          <circle cx="313" cy="158" r="4" fill="#4a2e1f"/>
+          <circle cx="324" cy="160" r="4" fill="#4a2e1f"/>
+          <circle cx="335" cy="158" r="4" fill="#4a2e1f"/>
+          <!-- Menu Board -->
+          <rect x="274" y="88" width="102" height="18" rx="6" fill="#2e8b57"/>
+          <text x="325" y="101" text-anchor="middle" fill="#fff" font-size="9" font-weight="800">BOBA &bull; MATCHA &bull; TEA</text>
+        </svg>
+      </div>
+
+      <div class="hero-btns">
+        <button class="btn btn-primary" style="font-size:1.05rem;padding:13px 26px;" onclick="startGame()">▶️ START GAME</button>
+        <button class="btn btn-orange" onclick="openModal('modal-guide')">❓ PETUNJUK</button>
+        <button class="btn btn-cream" onclick="openMateri()">📘 MATERI EKONOMI</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEVEL 1: BUSINESS PLANNING -->
+  <section class="screen" id="screen-l1">
+    <div class="card green-border">
+      <h2>Level 1 — Business Planning: Membangun Usaha</h2>
+      <div class="story-box">
+        <strong>Cerita:</strong> Selamat! Kamu baru saja memutuskan membuka gerai <strong>Fresh Tea</strong>. Modal awalmu hanya <strong>Rp1.000.000</strong>. Karena modal terbatas, kamu tidak bisa membeli semua perlengkapan sekaligus. Pilih strategi terbaikmu!
+      </div>
+
+      <h3>1. Pilih Target Pasar</h3>
+      <div class="grid-3" id="l1-target" style="margin:8px 0 14px;"></div>
+
+      <h3>2. Pilih Konsep Toko</h3>
+      <div class="grid-3" id="l1-concept" style="margin:8px 0 14px;"></div>
+
+      <h3>3. Pilih Peralatan Usaha (Wajib pilih 1 paket, biaya tetap)</h3>
+      <div class="grid-3" id="l1-equip" style="margin:8px 0 14px;"></div>
+
+      <div class="econ-inline">
+        <strong>Konsep Ekonomi: Kelangkaan & Biaya Peluang (Opportunity Cost)</strong><br>
+        Modal Rp1.000.000 adalah sumber daya terbatas. Saat kamu memilih satu paket peralatan atau konsep toko, kamu mengorbankan peluang menggunakan uang tersebut untuk kebutuhan lain. Inilah yang disebut <em>biaya peluang</em>.
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;">
+        <div id="l1-summary" style="font-weight:800;color:var(--green-dark);"></div>
+        <button class="btn btn-primary" onclick="finishLevel1()">Lanjut ke Level 2: Bahan Baku ➡️</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEVEL 2: PROCUREMENT -->
+  <section class="screen" id="screen-l2">
+    <div class="card green-border">
+      <h2>Level 2 — Procurement: Membeli Bahan Baku</h2>
+      <div class="story-box">
+        <strong>Cerita:</strong> Toko siap diisi! Bandingkan dua pemasok: <strong>Pemasok Hemat</strong> (harga lebih murah, sedikit memengaruhi kualitas) dan <strong>Pemasok Premium</strong> (harga lebih mahal, kualitas top &amp; menaikkan reputasi). Belilah 10 jenis bahan baku sesuai modalmu.
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <button class="btn btn-cream" id="sup-hemat" onclick="selectSupplier('hemat')">🏷️ Pemasok Hemat (Harga -10%)</button>
+        <button class="btn btn-cream" id="sup-premium" onclick="selectSupplier('premium')">⭐ Pemasok Premium (Harga +15%, Reputasi +8)</button>
+        <button class="btn btn-orange btn-sm" onclick="buyStarterPack()">⚡ Isi Paket Rekomendasi (Hemat Modal)</button>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Bahan Baku</th>
+              <th>Stok Saat Ini</th>
+              <th>Harga Satuan / Porsi</th>
+              <th>Aksi Beli</th>
+            </tr>
+          </thead>
+          <tbody id="l2-table"></tbody>
+        </table>
+      </div>
+
+      <div class="econ-inline">
+        <strong>Konsep Ekonomi: Faktor Produksi &amp; Biaya Variabel</strong><br>
+        Bahan baku seperti teh, susu, gula, dan gelas adalah <em>biaya variabel</em> karena jumlah pembeliannya berubah mengikuti rencana produksi. Bandingkan harga dan kualitas pemasok agar produksi efisien!
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;">
+        <div id="l2-summary" style="font-weight:800;color:var(--green-dark);"></div>
+        <button class="btn btn-primary" onclick="finishLevel2()">Lanjut ke Level 3: Produksi ➡️</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEVEL 3: PRODUCTION -->
+  <section class="screen" id="screen-l3">
+    <div class="card green-border">
+      <h2>Level 3 — Production: Proses Produksi Minuman</h2>
+      <div class="story-box">
+        <strong>Cerita:</strong> Hari pembukaan tiba! Sebelum antrean panjang datang, raciklah <strong>minimal 3 minuman pembukaan (sample/ready stock)</strong> dari 12 menu Fresh Tea untuk memastikan resep dan mesin berfungsi dengan baik.
+      </div>
+
+      <div class="grid-2">
+        <div class="card" style="background:var(--cream);margin-bottom:0;">
+          <label>Pilih Menu Minuman (12 Pilihan)</label>
+          <select id="prod-menu" onchange="updateProdPreview()"></select>
+
+          <div style="margin-top:10px;">
+            <label>Ukuran Gelas</label>
+            <div class="pill-group" id="prod-size">
+              <button class="pill-btn active" onclick="setProdOpt('size','Regular',this)">Regular</button>
+              <button class="pill-btn" onclick="setProdOpt('size','Large',this)">Large (+Rp3.000)</button>
+            </div>
+          </div>
+
+          <div style="margin-top:10px;">
+            <label>Tingkat Gula</label>
+            <div class="pill-group" id="prod-sugar">
+              <button class="pill-btn active" onclick="setProdOpt('sugar','Normal',this)">Normal</button>
+              <button class="pill-btn" onclick="setProdOpt('sugar','Less Sugar',this)">Less Sugar</button>
+              <button class="pill-btn" onclick="setProdOpt('sugar','Extra Sugar',this)">Extra Sugar</button>
+            </div>
+          </div>
+
+          <div style="margin-top:10px;">
+            <label>Topping Tambahan</label>
+            <div class="pill-group" id="prod-topping">
+              <button class="pill-btn active" onclick="setProdOpt('topping','None',this)">Tanpa Topping</button>
+              <button class="pill-btn" onclick="setProdOpt('topping','Boba',this)">Boba (+Rp2.000)</button>
+              <button class="pill-btn" onclick="setProdOpt('topping','Jelly',this)">Jelly (+Rp2.000)</button>
+              <button class="pill-btn" onclick="setProdOpt('topping','Cream Cheese',this)">Cream Cheese (+Rp3.000)</button>
+            </div>
+          </div>
+
+          <button class="btn btn-orange" style="width:100%;margin-top:14px;" onclick="produceSampleDrink()">🥤 Racik Minuman Sekarang</button>
+        </div>
+
+        <div>
+          <h3 style="margin-bottom:8px;">Info Racikan &amp; Bahan</h3>
+          <div id="prod-preview" class="story-box" style="border-left-color:var(--green);background:#eefaf2;"></div>
+          <h4>Stok Bahan Tersedia:</h4>
+          <div class="inv-strip" id="l3-inv"></div>
+          <h4 style="margin-top:12px;">Hasil Produksi Pembukaan (<span id="prod-count">0</span>/3 minimal):</h4>
+          <ul id="prod-list" style="margin:6px 0 0 18px;font-size:0.84rem;"></ul>
+        </div>
+      </div>
+
+      <div class="econ-inline">
+        <strong>Konsep Ekonomi: Produksi &amp; Produktivitas</strong><br>
+        Produksi adalah kegiatan menciptakan atau menambah nilai guna barang. Setiap gelas memakai faktor produksi (teh, susu, es, gelas, gula, topping) dengan biaya operasional Rp500/gelas.
+      </div>
+
+      <div style="text-align:right;margin-top:14px;">
+        <button class="btn btn-primary" onclick="finishLevel3()">Buka Toko &amp; Layani Pelanggan ➡️</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEVEL 4: CUSTOMER SERVICE -->
+  <section class="screen" id="screen-l4">
+    <div class="card orange-border">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+        <h2>Level 4 — Customer Service: Melayani Pelanggan</h2>
+        <div class="stat-pill rep">Antrean: <span id="cust-progress">1</span> / 12 Pelanggan</div>
+      </div>
+
+      <div class="shop-stage">
+        <div class="customer-zone">
+          <div id="cust-avatar" style="font-size:4.2rem;line-height:1;">👧</div>
+          <div style="font-weight:900;font-size:1.05rem;color:var(--green-dark);" id="cust-name">Alya</div>
+          <div style="font-size:0.78rem;color:var(--orange-dark);font-weight:800;" id="cust-budget-tag"></div>
+          <div class="patience-wrap"><div class="patience-bar" id="patienceBar"></div></div>
+          <div class="bubble" id="cust-dialog"></div>
+          <div class="inv-strip" id="l4-inv"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;background:var(--white);">
+          <label>1. Pilih Menu Minuman</label>
+          <select id="srv-menu" onchange="updateServePriceSuggest()"></select>
+
+          <div class="grid-2" style="gap:8px;margin-top:8px;">
+            <div>
+              <label>2. Ukuran</label>
+              <select id="srv-size" onchange="updateServePriceSuggest()">
+                <option value="Regular">Regular</option>
+                <option value="Large">Large</option>
+              </select>
+            </div>
+            <div>
+              <label>3. Tingkat Gula</label>
+              <select id="srv-sugar">
+                <option value="Normal">Normal</option>
+                <option value="Less Sugar">Less Sugar</option>
+                <option value="Extra Sugar">Extra Sugar</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-top:8px;">
+            <label>4. Topping</label>
+            <select id="srv-topping" onchange="updateServePriceSuggest()">
+              <option value="None">Tanpa Topping</option>
+              <option value="Boba">Boba</option>
+              <option value="Jelly">Jelly</option>
+              <option value="Cream Cheese">Cream Cheese</option>
+            </select>
+          </div>
+
+          <div style="margin-top:10px;">
+            <label>5. Tetapkan Harga Jual: <strong style="color:var(--orange-dark);" id="srv-price-label">Rp10.000</strong></label>
+            <input type="range" id="srv-price" min="6000" max="24000" step="1000" value="10000" oninput="document.getElementById('srv-price-label').textContent=fmt(this.value)">
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:12px;">
+            <button class="btn btn-primary" style="flex:1;" onclick="serveCustomer()">✅ Sajikan &amp; Terima Pembayaran</button>
+            <button class="btn btn-cream btn-sm" onclick="skipCustomer()" title="Tolak pelanggan jika stok habis">Lewati</button>
+          </div>
+          <div id="srv-feedback" class="econ-inline" style="display:none;margin-top:10px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEVEL 5: MARKET CHALLENGE & FINAL REPORT -->
+  <section class="screen" id="screen-l5">
+    <div class="card green-border" id="l5-challenge-card">
+      <h2>Level 5 — Market Challenge: Dinamika Pasar</h2>
+      <div class="story-box">
+        <strong>Cerita:</strong> Fresh Tea mulai populer! Namun pasar berubah cepat. Selesaikan <strong>4 keputusan strategis</strong> berikut sebelum melihat Laporan Keuangan Akhir.
+      </div>
+      <div id="challenge-box"></div>
+    </div>
+
+    <div class="card orange-border" id="l5-report-card" style="display:none;">
+      <div style="text-align:center;margin-bottom:14px;">
+        <div class="logo-badge">LAPORAN KEUANGAN &amp; EVALUASI AKHIR</div>
+        <h2>Hasil Usaha Fresh Tea</h2>
+        <p style="font-size:0.9rem;" id="final-eval-text"></p>
+      </div>
+
+      <div class="grid-2">
+        <table>
+          <thead><tr><th>Komponen Keuangan</th><th>Nominal</th></tr></thead>
+          <tbody id="report-table"></tbody>
+        </table>
+        <div class="card" style="background:var(--cream);margin-bottom:0;">
+          <h3 style="color:var(--green-dark);">Ringkasan Performa</h3>
+          <div id="report-metrics" style="font-size:0.9rem;line-height:1.9;margin-top:8px;"></div>
+          <h4 style="margin-top:12px;">Pencapaian (Badge)</h4>
+          <div class="badge-grid" id="report-badges"></div>
+        </div>
+      </div>
+
+      <div class="econ-inline" style="margin-top:14px;">
+        <strong>Rumus Ekonomi yang Digunakan:</strong><br>
+        Total Biaya = Biaya Persiapan (Peralatan) + Biaya Pembelian Bahan Baku + Biaya Operasional Produksi (Rp500/gelas).<br>
+        Laba/Rugi Bersih = Total Pendapatan − Total Biaya. &nbsp;|&nbsp; Margin Laba = (Laba Bersih ÷ Pendapatan) × 100%.
+      </div>
+
+      <div class="no-print" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px;">
+        <button class="btn btn-primary" onclick="window.print()">🖨️ Cetak Laporan</button>
+        <button class="btn btn-orange" onclick="confirmReset()">🔄 Main Lagi</button>
+        <button class="btn btn-cream" onclick="goScreen('screen-home');document.getElementById('hud').style.display='none';document.getElementById('levelNav').style.display='none';">🏠 Menu Utama</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- MODAL: PETUNJUK -->
+<div class="modal-backdrop" id="modal-guide" onclick="closeModalOutside(event,'modal-guide')">
+  <div class="modal-box">
+    <h2>❓ Petunjuk Bermain MARKET RUSH</h2>
+    <ol style="margin:12px 0 12px 20px;line-height:1.7;font-size:0.92rem;">
+      <li><strong>Level 1 (Perencanaan):</strong> Pilih target pasar, konsep toko, dan paket peralatan dari modal awal Rp1.000.000.</li>
+      <li><strong>Level 2 (Bahan Baku):</strong> Bandingkan Pemasok Hemat vs Premium dan beli stok bahan secukupnya.</li>
+      <li><strong>Level 3 (Produksi):</strong> Racik minimal 3 minuman pembukaan dari 12 menu Fresh Tea.</li>
+      <li><strong>Level 4 (Pelanggan):</strong> Layani 12 pelanggan sesuai pesanan, tingkat gula, topping, dan anggaran mereka sebelum timer kesabaran habis!</li>
+      <li><strong>Level 5 (Tantangan &amp; Laporan):</strong> Ambil 4 keputusan pasar strategis lalu evaluasi laporan laba/rugi bisnismu.</li>
+    </ol>
+    <p style="font-size:0.86rem;background:var(--green-light);padding:10px;border-radius:10px;">
+      Tip: Klik tombol <strong>📘 Pelajari Materi</strong> kapan saja untuk membaca rangkuman konsep ekonomi SMA Kelas XI yang terhubung langsung dengan aktivitas toko.
+    </p>
+    <div style="text-align:right;margin-top:14px;"><button class="btn btn-primary" onclick="closeModal('modal-guide')">Mengerti</button></div>
+  </div>
+</div>
+
+<!-- MODAL: MATERI EKONOMI -->
+<div class="modal-backdrop" id="modal-materi" onclick="closeModalOutside(event,'modal-materi')">
+  <div class="modal-box">
+    <h2>📘 Materi Ekonomi SMA Kelas XI</h2>
+    <div id="materi-content" style="margin-top:10px;font-size:0.9rem;line-height:1.6;"></div>
+    <div style="text-align:right;margin-top:14px;"><button class="btn btn-primary" onclick="closeModal('modal-materi')">Tutup</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const fmt = n => 'Rp' + Number(n).toLocaleString('id-ID');
+
+const TARGETS = [
+  { id:'pelajar', name:'Pelajar SMA', desc:'Suka harga terjangkau & menu kekinian seperti Boba.', bonus:'Permintaan tinggi harga Rp8rb–12rb' },
+  { id:'mahasiswa', name:'Mahasiswa', desc:'Suka Matcha, Brown Sugar & varian Large.', bonus:'Lebih toleran pada harga menengah' },
+  { id:'pekerja', name:'Pekerja Kantoran', desc:'Mengutamakan kualitas rasa & kecepatan layanan.', bonus:'Reputasi mudah naik bila cepat' }
+];
+const CONCEPTS = [
+  { id:'minimalis', name:'Booth Minimalis', desc:'Hemat tempat & cocok untuk awal usaha.', cost:50000 },
+  { id:'modern', name:'Kafe Mini Modern', desc:'Estetik & menarik perhatian pelanggan.', cost:120000 },
+  { id:'eco', name:'Fresh Eco-Green', desc:'Ramah lingkungan dengan cup daur ulang.', cost:90000 }
+];
+const EQUIPS = [
+  { id:'basic', name:'Paket Dasar', desc:'Shaker manual, termos es & gelas ukur.', cost:150000, rep:0 },
+  { id:'standar', name:'Paket Standar', desc:'Sealer cup manual, blender & dispenser teh.', cost:260000, rep:5 },
+  { id:'pro', name:'Paket Pro', desc:'Sealer otomatis & chiller mini (biaya awal besar).', cost:380000, rep:12 }
+];
+
+const INGREDIENTS = [
+  { key:'teh', name:'Teh', basePrice:1500 },
+  { key:'susu', name:'Susu', basePrice:2000 },
+  { key:'gula', name:'Gula', basePrice:700 },
+  { key:'matcha', name:'Bubuk Matcha', basePrice:2500 },
+  { key:'cokelat', name:'Bubuk Cokelat', basePrice:2200 },
+  { key:'sirup', name:'Sirup Buah', basePrice:1500 },
+  { key:'boba', name:'Boba', basePrice:1500 },
+  { key:'jelly', name:'Jelly', basePrice:1200 },
+  { key:'es', name:'Es Batu', basePrice:500 },
+  { key:'gelas', name:'Gelas & Sedotan', basePrice:1000 }
+];
+
+const MENUS = [
+  { name:'Classic Milk Tea', base:10000, req:['teh','susu','gula','es','gelas'] },
+  { name:'Brown Sugar Milk Tea', base:13000, req:['teh','susu','gula','es','gelas'] },
+  { name:'Taro Milk Tea', base:13000, req:['susu','gula','es','gelas'] },
+  { name:'Matcha Latte', base:14000, req:['matcha','susu','gula','es','gelas'] },
+  { name:'Thai Tea', base:12000, req:['teh','susu','gula','es','gelas'] },
+  { name:'Original Green Tea', base:9000, req:['teh','gula','es','gelas'] },
+  { name:'Lemon Tea', base:9000, req:['teh','sirup','gula','es','gelas'] },
+  { name:'Lychee Tea', base:11000, req:['teh','sirup','gula','es','gelas'] },
+  { name:'Mango Tea', base:11000, req:['teh','sirup','gula','es','gelas'] },
+  { name:'Strawberry Tea', base:11000, req:['teh','sirup','gula','es','gelas'] },
+  { name:'Passion Fruit Tea', base:12000, req:['teh','sirup','gula','es','gelas'] },
+  { name:'Chocolate Milk Tea', base:13000, req:['cokelat','susu','gula','es','gelas'] }
+];
+
+const CUSTOMERS = [
+  { name:'Alya', avatar:'👧', menu:'Classic Milk Tea', size:'Regular', sugar:'Normal', topping:'None', budget:10000, dialog:'"Aku ingin Classic Milk Tea ukuran Regular. Tapi uangku hanya Rp10.000."', tip:'Anggaran konsumen membatasi daya beli. Harga yang sesuai anggaran akan meningkatkan transaksi.' },
+  { name:'Raka', avatar:'👦', menu:'Brown Sugar Milk Tea', size:'Regular', sugar:'Normal', topping:'Boba', budget:16000, dialog:'"Aku mau Brown Sugar Milk Tea dengan tambahan Boba biar makin nikmat!"', tip:'Ketersediaan bahan pelengkap (topping) menentukan kepuasan dan nilai jual produk.' },
+  { name:'Nadia', avatar:'👩', menu:'Matcha Latte', size:'Regular', sugar:'Less Sugar', topping:'None', budget:15000, dialog:'"Aku ingin Matcha Latte, tetapi gulanya jangan terlalu banyak (Less Sugar)."', tip:'Memahami preferensi konsumen membantu produsen menciptakan produk yang tepat sasaran.' },
+  { name:'Dimas', avatar:'🧑', menu:'Thai Tea', size:'Regular', sugar:'Normal', topping:'None', budget:13000, dialog:'"Aku sedang terburu-buru. Bisa dibuatkan Thai Tea ukuran Regular dengan cepat?"', tip:'Kecepatan pelayanan meningkatkan utilitas waktu dan menjaga loyalitas konsumen.' },
+  { name:'Salsa', avatar:'👱‍♀️', menu:'Original Green Tea', size:'Regular', sugar:'Normal', topping:'None', budget:9000, dialog:'"Di toko sebelah harganya lebih murah. Kalau kamu jual Rp9.000 aku beli di sini!"', tip:'Dalam persaingan usaha, harga yang kompetitif memengaruhi jumlah permintaan.' },
+  { name:'Bima', avatar:'🧔', menu:'Chocolate Milk Tea', size:'Large', sugar:'Extra Sugar', topping:'Cream Cheese', budget:20000, dialog:'"Habis kerja nih! Mau Chocolate Milk Tea Large, Extra Sugar, topping Cream Cheese."', tip:'Produk premium dengan ukuran besar dan topping memberi margin keuntungan lebih tinggi.' },
+  { name:'Citra', avatar:'👩‍🦱', menu:'Lemon Tea', size:'Regular', sugar:'Less Sugar', topping:'Jelly', budget:12000, dialog:'"Cuaca panas banget! Minta Lemon Tea Regular, Less Sugar, pakai Jelly ya."', tip:'Faktor lingkungan (cuaca panas) dapat meningkatkan permintaan minuman segar.' },
+  { name:'Fajar', avatar:'👨‍🦰', menu:'Taro Milk Tea', size:'Large', sugar:'Normal', topping:'Boba', budget:18000, dialog:'"Boleh pesan Taro Milk Tea ukuran Large dengan topping Boba? Bajetku Rp18.000."', tip:'Jika harga melebihi anggaran maksimum, konsumen dapat membatalkan pembelian.' },
+  { name:'Intan', avatar:'👧', menu:'Lychee Tea', size:'Regular', sugar:'Normal', topping:'Jelly', budget:14000, dialog:'"Aku suka yang segar-segar. Lychee Tea Regular tambah Jelly dong!"', tip:'Selera (taste) adalah salah satu faktor utama yang menggeser kurva permintaan.' },
+  { name:'Gilang', avatar:'👦', menu:'Mango Tea', size:'Large', sugar:'Extra Sugar', topping:'None', budget:15000, dialog:'"Mau Mango Tea Large yang manis (Extra Sugar) untuk teman belajar kelompok."', tip:'Kebutuhan konsumen dipengaruhi oleh aktivitas yang sedang dilakukan.' },
+  { name:'Putri', avatar:'👩', menu:'Strawberry Tea', size:'Regular', sugar:'Less Sugar', topping:'None', budget:11000, dialog:'"Pesan Strawberry Tea Regular Less Sugar ya, lagi jaga pola makan."', tip:'Kesadaran kesehatan membentuk preferensi baru dalam perilaku konsumsi.' },
+  { name:'Reza', avatar:'🧑‍🎓', menu:'Passion Fruit Tea', size:'Large', sugar:'Normal', topping:'Boba', budget:17000, dialog:'"Temanku merekomendasikan Fresh Tea! Aku mau Passion Fruit Tea Large + Boba."', tip:'Reputasi yang baik menghasilkan promosi dari mulut ke mulut (word of mouth).' }
+];
+
+const CHALLENGES = [
+  {
+    title:'Kenaikan Harga Bahan Baku (+20%)',
+    desc:'Pemasok mengumumkan harga teh dan susu naik akibat cuaca. Apa strategi terbaikmu?',
+    options:[
+      { text:'Naikkan harga jual sedikit (+Rp1.000) & beri info kualitas', cash:25000, rep:2, score:30, econ:'Menyeimbangkan biaya produksi dan persepsi nilai konsumen menjaga laba tanpa menjatuhkan reputasi.' },
+      { text:'Kurangi porsi bahan secara diam-diam', cash:30000, rep:-12, score:-10, econ:'Menurunkan kualitas dapat merusak kepercayaan dan menurunkan permintaan jangka panjang.' },
+      { text:'Pertahankan harga lama sambil cari pemasok alternatif', cash:-15000, rep:8, score:25, econ:'Margin jangka pendek turun, tetapi reputasi dan loyalitas pelanggan meningkat.' }
+    ]
+  },
+  {
+    title:'Muncul Pesaing Baru di Sebelah Toko',
+    desc:'Toko minuman baru membuka promo diskon 15%. Bagaimana respons Fresh Tea?',
+    options:[
+      { text:'Buat promo bundling (beli 2 lebih hemat) & tingkatkan layanan', cash:-20000, rep:10, score:35, econ:'Diferensiasi layanan dan bundling mempertahankan omzet tanpa perang harga destruktif.' },
+      { text:'Ikut banting harga habis-habisan (di bawah modal)', cash:-50000, rep:4, score:-15, econ:'Harga di bawah biaya rata-rata menyebabkan kerugian besar.' },
+      { text:'Diam saja tanpa mengubah strategi', cash:-30000, rep:-6, score:0, econ:'Dalam pasar persaingan, kurangnya inovasi membuat pangsa pasar turun.' }
+    ]
+  },
+  {
+    title:'Permintaan Meningkat Tiba-Tiba (Acara Sekolah)',
+    desc:'Ada acara bazar dekat toko sehingga 20 pelajar memesan bersamaan!',
+    options:[
+      { text:'Siapkan paket menu terlaris & percepat alur produksi', cash:75000, rep:8, score:40, econ:'Meningkatkan produktivitas saat permintaan tinggi memaksimalkan pendapatan.' },
+      { text:'Tolak sebagian besar pesanan karena kewalahan', cash:10000, rep:-8, score:5, econ:'Kehilangan momentum permintaan sama dengan kehilangan potensi laba.' }
+    ]
+  },
+  {
+    title:'Stok Menu Tertentu Kurang Laku',
+    desc:'Sirup buah untuk varian tertentu hampir habis masa simpannya.',
+    options:[
+      { text:'Buat Promo Flash Sale 20% untuk menu buah', cash:35000, rep:6, score:30, econ:'Diskon terarah mencegah bahan terbuang (zero waste) dan menjaga arus kas.' },
+      { text:'Biarkan hingga rusak dan dibuang', cash:-25000, rep:-4, score:-10, econ:'Pemborosan persediaan langsung menambah kerugian operasional.' }
+    ]
+  }
+];
+
+const MATERI_TEXT = {
+  1: `<h3>Level 1: Kelangkaan, Pilihan &amp; Biaya Peluang</h3><p><strong>Kelangkaan</strong> terjadi karena modal (Rp1.000.000) terbatas sementara kebutuhan usaha banyak. Kamu harus membuat <strong>pilihan ekonomi</strong> terbaik. Nilai dari pilihan yang dikorbankan disebut <strong>biaya peluang (opportunity cost)</strong>.</p>`,
+  2: `<h3>Level 2: Faktor Produksi &amp; Biaya Usaha</h3><p>Bahan baku termasuk <strong>biaya variabel</strong> karena jumlahnya berubah sesuai target produksi. Peralatan toko adalah <strong>biaya tetap</strong>. Memilih pemasok efisien membantu menekan <em>biaya produksi per gelas</em>.</p>`,
+  3: `<h3>Level 3: Produksi &amp; Produktivitas</h3><p><strong>Produksi</strong> adalah proses mengubah bahan baku menjadi minuman bernilai jual. <strong>Produktivitas</strong> diukur dari seberapa efektif kamu mengolah bahan tanpa pemborosan.</p>`,
+  4: `<h3>Level 4: Konsumsi, Preferensi &amp; Permintaan</h3><p>Setiap pelanggan memiliki anggaran dan selera berbeda. Sesuai <strong>hukum permintaan</strong>, harga yang lebih tinggi cenderung menurunkan jumlah permintaan, apalagi jika melampaui daya beli konsumen.</p>`,
+  5: `<h3>Level 5: Harga Pasar, Persaingan &amp; Laba/Rugi</h3><p>Saat kondisi pasar berubah, pelaku usaha harus menyesuaikan strategi pemasaran. Keberhasilan dihitung dari: <strong>Laba/Rugi = Total Pendapatan − Total Biaya</strong>.</p>`
+};
+
+let state = {};
+let timerInt = null;
+let patienceVal = 100;
+
+function resetState() {
+  state = {
+    level: 1,
+    cash: 1000000,
+    initialCash: 1000000,
+    prepCost: 0,
+    rawCost: 0,
+    opsCost: 0,
+    revenue: 0,
+    soldCount: 0,
+    servedOk: 0,
+    rep: 50,
+    sat: 80,
+    score: 0,
+    supplier: 'hemat',
+    target: 'pelajar',
+    concept: 'minimalis',
+    equip: 'basic',
+    inv: { teh:0, susu:0, gula:0, matcha:0, cokelat:0, sirup:0, boba:0, jelly:0, es:0, gelas:0 },
+    prodOpt: { size:'Regular', sugar:'Normal', topping:'None' },
+    sampleProduced: [],
+    custIdx: 0,
+    chalIdx: 0,
+    chalDone: []
+  };
+  if (timerInt) clearInterval(timerInt);
+}
+
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => t.className = 'toast', 3000);
+}
+
+function updateHUD() {
+  document.getElementById('hudCash').textContent = fmt(state.cash);
+  document.getElementById('hudRep').textContent = Math.max(0, Math.min(100, state.rep));
+  document.getElementById('hudSat').textContent = Math.max(0, Math.min(100, Math.round(state.sat)));
+  document.getElementById('hudScore').textContent = state.score;
+  for (let i=1; i<=5; i++) {
+    const c = document.getElementById('chip'+i);
+    c.className = 'lvl-chip' + (i < state.level ? ' done' : i === state.level ? ' current' : '');
+  }
+}
+
+function goScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startGame() {
+  resetState();
+  document.getElementById('hud').style.display = 'flex';
+  document.getElementById('levelNav').style.display = 'flex';
+  renderLevel1();
+  goScreen('screen-l1');
+  updateHUD();
+}
+
+function confirmReset() {
+  if (confirm('Ulangi permainan dari awal dengan modal Rp1.000.000?')) startGame();
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function closeModalOutside(e, id) { if (e.target.id === id) closeModal(id); }
+function openMateri() {
+  const cur = state.level || 1;
+  document.getElementById('materi-content').innerHTML = MATERI_TEXT[cur] +
+    '<hr style="margin:12px 0;border:none;border-top:1px dashed #ccc;">' +
+    Object.keys(MATERI_TEXT).filter(k => +k !== cur).map(k => MATERI_TEXT[k]).join('');
+  openModal('modal-materi');
+}
+
+/* LEVEL 1 */
+function renderLevel1() {
+  document.getElementById('l1-target').innerHTML = TARGETS.map(t => `
+    <div class="opt-card ${state.target===t.id?'selected':''}" onclick="state.target='${t.id}';renderLevel1()">
+      <h4>${t.name}</h4><p>${t.desc}</p><span class="price-tag">${t.bonus}</span>
+    </div>`).join('');
+  document.getElementById('l1-concept').innerHTML = CONCEPTS.map(c => `
+    <div class="opt-card ${state.concept===c.id?'selected':''}" onclick="state.concept='${c.id}';renderLevel1()">
+      <h4>${c.name}</h4><p>${c.desc}</p><span class="price-tag">${fmt(c.cost)}</span>
+    </div>`).join('');
+  document.getElementById('l1-equip').innerHTML = EQUIPS.map(e => `
+    <div class="opt-card ${state.equip===e.id?'selected':''}" onclick="state.equip='${e.id}';renderLevel1()">
+      <h4>${e.name}</h4><p>${e.desc}</p><span class="price-tag">${fmt(e.cost)}</span>
+    </div>`).join('');
+  const cObj = CONCEPTS.find(x => x.id === state.concept);
+  const eObj = EQUIPS.find(x => x.id === state.equip);
+  const total = cObj.cost + eObj.cost;
+  document.getElementById('l1-summary').textContent = `Total Biaya Persiapan: ${fmt(total)} | Sisa Modal: ${fmt(state.cash - total)}`;
+}
+
+function finishLevel1() {
+  const cObj = CONCEPTS.find(x => x.id === state.concept);
+  const eObj = EQUIPS.find(x => x.id === state.equip);
+  const total = cObj.cost + eObj.cost;
+  state.prepCost = total;
+  state.cash -= total;
+  state.rep += eObj.rep;
+  state.score += 50;
+  state.level = 2;
+  showToast('Perencanaan selesai! Biaya persiapan dicatat.', 'good');
+  renderLevel2();
+  goScreen('screen-l2');
+  updateHUD();
+}
+
+/* LEVEL 2 */
+function supMult() { return state.supplier === 'hemat' ? 0.9 : 1.15; }
+function selectSupplier(s) {
+  state.supplier = s;
+  renderLevel2();
+}
+function buyIng(key, qty) {
+  const ing = INGREDIENTS.find(x => x.key === key);
+  const price = Math.round(ing.basePrice * supMult()) * qty;
+  if (state.cash < price) { showToast('Modal tidak mencukupi!', 'bad'); return; }
+  state.cash -= price;
+  state.rawCost += price;
+  state.inv[key] += qty;
+  updateHUD();
+  renderLevel2();
+}
+function buyStarterPack() {
+  const mult = supMult();
+  const pack = { teh:15, susu:15, gula:20, matcha:6, cokelat:6, sirup:12, boba:10, jelly:10, es:20, gelas:20 };
+  let total = 0;
+  Object.keys(pack).forEach(k => {
+    const ing = INGREDIENTS.find(x => x.key === k);
+    total += Math.round(ing.basePrice * mult) * pack[k];
+  });
+  if (state.cash < total) { showToast('Kas tidak cukup untuk paket rekomendasi!', 'bad'); return; }
+  state.cash -= total;
+  state.rawCost += total;
+  Object.keys(pack).forEach(k => state.inv[k] += pack[k]);
+  showToast('Paket bahan baku rekomendasi berhasil dibeli!', 'good');
+  updateHUD();
+  renderLevel2();
+}
+function renderLevel2() {
+  document.getElementById('sup-hemat').className = 'btn ' + (state.supplier==='hemat' ? 'btn-primary' : 'btn-cream');
+  document.getElementById('sup-premium').className = 'btn ' + (state.supplier==='premium' ? 'btn-primary' : 'btn-cream');
+  document.getElementById('l2-table').innerHTML = INGREDIENTS.map(ing => {
+    const unit = Math.round(ing.basePrice * supMult());
+    return `<tr>
+      <td><strong>${ing.name}</strong></td>
+      <td>${state.inv[ing.key]} porsi</td>
+      <td>${fmt(unit)}</td>
+      <td style="display:flex;gap:4px;">
+        <button class="btn btn-cream btn-sm" onclick="buyIng('${ing.key}',1)">+1</button>
+        <button class="btn btn-primary btn-sm" onclick="buyIng('${ing.key}',5)">+5</button>
+      </td>
+    </tr>`;
+  }).join('');
+  document.getElementById('l2-summary').textContent = `Total Pembelian Bahan: ${fmt(state.rawCost)} | Sisa Kas: ${fmt(state.cash)}`;
+}
+function finishLevel2() {
+  if (state.inv.gelas < 5 || state.inv.es < 5) {
+    showToast('Beli minimal 5 Gelas & Es Batu dulu agar bisa produksi!', 'bad');
+    return;
+  }
+  if (state.supplier === 'premium') state.rep += 8;
+  state.score += 50;
+  state.level = 3;
+  renderLevel3();
+  goScreen('screen-l3');
+  updateHUD();
+}
+
+/* LEVEL 3 */
+function renderInvBadges(elId) {
+  document.getElementById(elId).innerHTML = INGREDIENTS.map(i =>
+    `<span class="inv-badge ${state.inv[i.key]<3?'low':''}">${i.name}: ${state.inv[i.key]}</span>`
+  ).join('');
+}
+function renderLevel3() {
+  const sel = document.getElementById('prod-menu');
+  sel.innerHTML = MENUS.map((m,i) => `<option value="${i}">${m.name} (Dasar ${fmt(m.base)})</option>`).join('');
+  updateProdPreview();
+  renderInvBadges('l3-inv');
+}
+function setProdOpt(field, val, btn) {
+  state.prodOpt[field] = val;
+  btn.parentElement.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  updateProdPreview();
+}
+function updateProdPreview() {
+  const m = MENUS[+document.getElementById('prod-menu').value || 0];
+  const reqs = [...m.req];
+  if (state.prodOpt.topping === 'Boba') reqs.push('boba');
+  if (state.prodOpt.topping === 'Jelly') reqs.push('jelly');
+  document.getElementById('prod-preview').innerHTML = `
+    <strong>${m.name}</strong><br>
+    Ukuran: ${state.prodOpt.size} | Gula: ${state.prodOpt.sugar} | Topping: ${state.prodOpt.topping}<br>
+    <small>Bahan dibutuhkan: ${reqs.join(', ')} + Biaya Operasional Rp500</small>
+  `;
+}
+function produceSampleDrink() {
+  const m = MENUS[+document.getElementById('prod-menu').value || 0];
+  const reqs = [...m.req];
+  if (state.prodOpt.topping === 'Boba') reqs.push('boba');
+  if (state.prodOpt.topping === 'Jelly') reqs.push('jelly');
+  for (const r of reqs) {
+    if (state.inv[r] < 1) { showToast(`Bahan ${r} habis!`, 'bad'); return; }
+  }
+  if (state.cash < 500) { showToast('Kas tidak cukup untuk biaya operasional Rp500!', 'bad'); return; }
+  reqs.forEach(r => state.inv[r] -= 1);
+  state.cash -= 500;
+  state.opsCost += 500;
+  state.sampleProduced.push(`${m.name} (${state.prodOpt.size}, ${state.prodOpt.sugar}, ${state.prodOpt.topping})`);
+  state.score += 15;
+  document.getElementById('prod-count').textContent = state.sampleProduced.length;
+  document.getElementById('prod-list').innerHTML = state.sampleProduced.map(x => `<li>${x}</li>`).join('');
+  renderInvBadges('l3-inv');
+  updateHUD();
+  showToast('Minuman berhasil diracik!', 'good');
+}
+function finishLevel3() {
+  if (state.sampleProduced.length < 3) {
+    showToast('Racik minimal 3 minuman pembukaan dulu ya!', 'bad');
+    return;
+  }
+  state.level = 4;
+  state.custIdx = 0;
+  renderLevel4();
+  goScreen('screen-l4');
+  updateHUD();
+}
+
+/* LEVEL 4 */
+function renderLevel4() {
+  const sel = document.getElementById('srv-menu');
+  sel.innerHTML = MENUS.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
+  loadCustomer();
+}
+function updateServePriceSuggest() {
+  const m = MENUS.find(x => x.name === document.getElementById('srv-menu').value) || MENUS[0];
+  let p = m.base;
+  if (document.getElementById('srv-size').value === 'Large') p += 3000;
+  const top = document.getElementById('srv-topping').value;
+  if (top === 'Boba' || top === 'Jelly') p += 2000;
+  if (top === 'Cream Cheese') p += 3000;
+  document.getElementById('srv-price').value = Math.min(24000, Math.max(6000, p));
+  document.getElementById('srv-price-label').textContent = fmt(document.getElementById('srv-price').value);
+}
+function loadCustomer() {
+  if (timerInt) clearInterval(timerInt);
+  if (state.custIdx >= CUSTOMERS.length) {
+    state.level = 5;
+    state.chalIdx = 0;
+    renderLevel5();
+    goScreen('screen-l5');
+    updateHUD();
+    return;
+  }
+  const c = CUSTOMERS[state.custIdx];
+  document.getElementById('cust-progress').textContent = state.custIdx + 1;
+  document.getElementById('cust-avatar').textContent = c.avatar;
+  document.getElementById('cust-name').textContent = c.name;
+  document.getElementById('cust-budget-tag').textContent = `Anggaran maks: ${fmt(c.budget)}`;
+  document.getElementById('cust-dialog').textContent = c.dialog;
+  document.getElementById('srv-feedback').style.display = 'none';
+  renderInvBadges('l4-inv');
+  updateServePriceSuggest();
+
+  patienceVal = 100;
+  const bar = document.getElementById('patienceBar');
+  bar.style.width = '100%';
+  bar.style.background = 'var(--green)';
+  timerInt = setInterval(() => {
+    patienceVal -= 1.6;
+    if (patienceVal < 40) bar.style.background = 'var(--orange)';
+    if (patienceVal < 20) bar.style.background = 'var(--danger)';
+    bar.style.width = Math.max(0, patienceVal) + '%';
+    if (patienceVal <= 0) {
+      clearInterval(timerInt);
+      state.rep -= 3;
+      state.sat -= 4;
+      showToast(`${c.name} menunggu terlalu lama dan pergi!`, 'bad');
+      state.custIdx++;
+      updateHUD();
+      setTimeout(loadCustomer, 600);
+    }
+  }, 600);
+}
+function serveCustomer() {
+  if (timerInt) clearInterval(timerInt);
+  const c = CUSTOMERS[state.custIdx];
+  const menuName = document.getElementById('srv-menu').value;
+  const size = document.getElementById('srv-size').value;
+  const sugar = document.getElementById('srv-sugar').value;
+  const topping = document.getElementById('srv-topping').value;
+  const price = +document.getElementById('srv-price').value;
+
+  const mObj = MENUS.find(x => x.name === menuName);
+  const reqs = [...mObj.req];
+  if (topping === 'Boba') reqs.push('boba');
+  if (topping === 'Jelly') reqs.push('jelly');
+
+  const missing = reqs.find(r => state.inv[r] < 1);
+  if (missing) {
+    showToast(`Stok ${missing} habis! Gunakan tombol Lewati.`, 'bad');
+    return;
+  }
+
+  let match = 0;
+  if (menuName === c.menu) match++;
+  if (size === c.size) match++;
+  if (sugar === c.sugar) match++;
+  if (topping === c.topping) match++;
+
+  const fb = document.getElementById('srv-feedback');
+  fb.style.display = 'block';
+
+  if (price > c.budget) {
+    state.rep -= 3;
+    state.sat -= 5;
+    fb.innerHTML = `<strong>Transaksi Batal:</strong> Harga ${fmt(price)} melebihi anggaran ${c.name} (${fmt(c.budget)}).<br><em>${c.tip}</em>`;
+    showToast('Harga terlalu tinggi untuk pelanggan!', 'bad');
+  } else {
+    reqs.forEach(r => state.inv[r] -= 1);
+    state.cash += price - 500;
+    state.opsCost += 500;
+    state.revenue += price;
+    state.soldCount++;
+    if (match >= 3) {
+      state.servedOk++;
+      state.rep += 3;
+      state.sat += 3;
+      state.score += 30;
+      fb.innerHTML = `<strong>Berhasil! (+${fmt(price)})</strong> ${c.name} sangat puas dengan pesananmu!<br><em>${c.tip}</em>`;
+      showToast(`${c.name} puas & membayar ${fmt(price)}!`, 'good');
+    } else {
+      state.rep -= 2;
+      state.sat -= 2;
+      state.score += 10;
+      fb.innerHTML = `<strong>Kurang Tepat (+${fmt(price)})</strong> Ada detail pesanan yang berbeda.<br><em>${c.tip}</em>`;
+      showToast('Pesanan kurang sesuai preferensi pelanggan.', 'bad');
+    }
+  }
+  updateHUD();
+  state.custIdx++;
+  setTimeout(loadCustomer, 1500);
+}
+function skipCustomer() {
+  if (timerInt) clearInterval(timerInt);
+  state.rep -= 2;
+  state.sat -= 3;
+  showToast('Pelanggan dilewati.', 'bad');
+  state.custIdx++;
+  updateHUD();
+  loadCustomer();
+}
+
+/* LEVEL 5 */
+function renderLevel5() {
+  if (state.chalIdx >= CHALLENGES.length) {
+    showFinalReport();
+    return;
+  }
+  const ch = CHALLENGES[state.chalIdx];
+  document.getElementById('challenge-box').innerHTML = `
+    <div class="card" style="background:var(--cream);margin-bottom:0;">
+      <div class="logo-badge">TANTANGAN ${state.chalIdx + 1} / ${CHALLENGES.length}</div>
+      <h3>${ch.title}</h3>
+      <p style="margin:6px 0 12px;font-size:0.9rem;">${ch.desc}</p>
+      <div class="grid-3">
+        ${ch.options.map((o,idx) => `
+          <div class="opt-card" onclick="pickChallenge(${idx})">
+            <h4>${o.text}</h4>
+            <p style="margin-top:6px;color:var(--green-dark);font-weight:800;">Dampak Kas: ${o.cash>=0?'+':''}${fmt(o.cash)} | Rep: ${o.rep>=0?'+':''}${o.rep}</p>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+function pickChallenge(idx) {
+  const opt = CHALLENGES[state.chalIdx].options[idx];
+  state.cash += opt.cash;
+  state.rep += opt.rep;
+  state.score += opt.score;
+  if (opt.cash > 0) state.revenue += opt.cash;
+  else state.opsCost += Math.abs(opt.cash);
+  showToast(opt.econ, opt.score >= 20 ? 'good' : 'bad');
+  state.chalIdx++;
+  updateHUD();
+  renderLevel5();
+}
+function showFinalReport() {
+  document.getElementById('l5-challenge-card').style.display = 'none';
+  document.getElementById('l5-report-card').style.display = 'block';
+  const totalCost = state.prepCost + state.rawCost + state.opsCost;
+  const profit = state.revenue - totalCost;
+  const margin = state.revenue > 0 ? ((profit / state.revenue) * 100).toFixed(1) : '0.0';
+
+  document.getElementById('final-eval-text').textContent = profit >= 0
+    ? 'Selamat! Usaha Fresh Tea berhasil mencetak keuntungan bersih.'
+    : 'Usahamu masih mengalami rugi. Evaluasi biaya persiapan, harga jual, dan strategi pemasaranmu!';
+
+  document.getElementById('report-table').innerHTML = `
+    <tr><td>Modal Awal</td><td><strong>${fmt(state.initialCash)}</strong></td></tr>
+    <tr><td>Biaya Persiapan (Toko &amp; Alat)</td><td>${fmt(state.prepCost)}</td></tr>
+    <tr><td>Biaya Bahan Baku</td><td>${fmt(state.rawCost)}</td></tr>
+    <tr><td>Biaya Operasional &amp; Strategi</td><td>${fmt(state.opsCost)}</td></tr>
+    <tr><td><strong>Total Biaya</strong></td><td><strong>${fmt(totalCost)}</strong></td></tr>
+    <tr><td>Total Pendapatan</td><td><strong style="color:var(--green-dark);">${fmt(state.revenue)}</strong></td></tr>
+    <tr><td><strong>Laba / Rugi Bersih</strong></td><td><strong style="color:${profit>=0?'var(--green-dark)':'var(--danger)'};">${fmt(profit)}</strong></td></tr>
+    <tr><td>Sisa Kas Akhir</td><td><strong>${fmt(state.cash)}</strong></td></tr>
+  `;
+  document.getElementById('report-metrics').innerHTML = `
+    🥤 Produk Terjual: <strong>${state.soldCount} gelas</strong><br>
+    😊 Pelanggan Puas: <strong>${state.servedOk} / 12</strong><br>
+    ⭐ Reputasi Akhir: <strong>${Math.max(0,Math.min(100,state.rep))}/100</strong><br>
+    📊 Margin Laba: <strong>${margin}%</strong><br>
+    🏆 Total Skor: <strong>${state.score} poin</strong>
+  `;
+  const badges = [];
+  if (profit > 0) badges.push('💰 Pengusaha Untung');
+  if (state.servedOk >= 8) badges.push('🌟 Bintang Pelayanan');
+  if (state.rep >= 75) badges.push('🏅 Reputasi Emas');
+  if (badges.length === 0) badges.push('🌱 Wirausahawan Pemula');
+  document.getElementById('report-badges').innerHTML = badges.map(b => `<span class="ach-badge">${b}</span>`).join('');
+}
+</script>
+</body>
+</html>
